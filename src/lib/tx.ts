@@ -1,6 +1,6 @@
-import { addDoc, collection, doc, getDocs, increment, serverTimestamp, updateDoc, writeBatch, type FieldValue, type WriteBatch } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, getDocs, getDocsFromServer, increment, limit, query, serverTimestamp, updateDoc, where, writeBatch, type FieldValue, type WriteBatch } from 'firebase/firestore'
 import { db } from './firebase'
-import type { Group, Jenis, NewTx, Template, Tx, WalletKind } from './types'
+import type { Group, Jenis, NewTx, Template, Tx, Wallet, WalletKind } from './types'
 
 const col = (uid: string, name: string) => collection(db, 'users', uid, name)
 
@@ -86,3 +86,15 @@ export async function hapusSemua(uid: string) {
     if (n > 0) await b.commit()
   }
 }
+
+// Kategori yang sudah dipakai transaksi tidak boleh dihapus (cukup diarsipkan)
+export async function hapusKategori(uid: string, id: string) {
+  const s = await getDocsFromServer(query(col(uid, 'transactions'), where('categoryId', '==', id), limit(1)))
+  if (!s.empty) return false
+  await deleteDoc(doc(db, 'users', uid, 'categories', id))
+  return true
+}
+
+// Mengubah saldo awal ikut menggeser saldo saat ini dengan selisihnya
+export const ubahWallet = (uid: string, w: Wallet, d: { name: string; kind: WalletKind; jenis: Jenis; openingBalance: number }) =>
+  updateDoc(doc(db, 'users', uid, 'wallets', w.id), { ...d, balance: increment(d.openingBalance - w.openingBalance) })

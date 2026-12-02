@@ -54,7 +54,7 @@ export default function Tambah({ awal }: { awal?: Tx }) {
 
   const uid = user?.uid ?? ''
   const amount = Number(digits || '0')
-  const cats = categories.filter((c) => c.active && c.type === (tipe === 'income' ? 'income' : 'expense')).map((c) => ({ v: c.id, l: c.name }))
+  const cats = categories.filter((c) => (c.active || c.id === catId) && c.type === (tipe === 'income' ? 'income' : 'expense')).map((c) => ({ v: c.id, l: c.name }))
   const ws = wallets.filter((w) => w.active).map((w) => ({ v: w.id, l: w.name }))
   const lengkap = amount > 0 && (tipe === 'transfer' ? !!wId && !!toId && wId !== toId : !!catId && !!wId)
   const gagal = () => setPesan('Gagal menyimpan, coba lagi.')

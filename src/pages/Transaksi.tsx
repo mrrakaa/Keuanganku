@@ -63,11 +63,16 @@ export default function Transaksi() {
                 const sub = draft ? 'Belum lengkap · draft' : t.type === 'transfer' ? `${wal.get(t.walletFromId ?? '') ?? '?'} → ${wal.get(t.walletToId ?? '') ?? '?'}` : `${c?.name ?? '—'} · ${wal.get((t.type === 'income' ? t.walletToId : t.walletFromId) ?? '') ?? '—'}`
                 const warna = draft ? 'bg-line' : t.type === 'income' ? 'bg-tabungan/40' : t.type === 'transfer' ? 'bg-kebutuhan/40' : c?.group === 'keinginan' ? 'bg-keinginan/40' : 'bg-accent/50'
                 return (
-                  <Link key={t.id} to={`/transaksi/${t.id}`} className="flex items-center gap-3 py-3">
-                    <span className={`flex size-10 flex-none items-center justify-center rounded-2xl font-bold ${warna}`}>{draft ? '?' : (c?.name ?? judul)[0].toUpperCase()}</span>
-                    <span className="min-w-0 flex-1"><b className="block truncate">{judul}</b><small className="block truncate text-muted">{sub}</small></span>
-                    <b className={`font-mono ${t.type === 'income' ? 'text-pos' : ''}`}>{t.type === 'income' ? '+' : t.type === 'expense' ? '-' : ''}{formatRp(t.amount)}</b>
-                  </Link>
+                  <div key={t.id} className="flex items-center gap-3 py-3">
+                    <Link to={`/transaksi/${t.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                      <span className={`flex size-10 flex-none items-center justify-center rounded-2xl font-bold ${warna}`}>{draft ? '?' : (c?.name ?? judul)[0].toUpperCase()}</span>
+                      <span className="min-w-0 flex-1"><b className="block truncate">{judul}</b><small className="block truncate text-muted">{sub}</small></span>
+                    </Link>
+                    <div className="flex flex-none flex-col items-end gap-1.5">
+                      <b className={`font-mono ${t.type === 'income' ? 'text-pos' : ''}`}>{t.type === 'income' ? '+' : t.type === 'expense' ? '-' : ''}{formatRp(t.amount)}</b>
+                      <Link to={`/transaksi/${t.id}`} aria-label={`Edit ${judul}`} className="rounded-lg border border-line px-3 py-1 text-xs font-bold">Edit</Link>
+                    </div>
+                  </div>
                 )
               })}
             </div>

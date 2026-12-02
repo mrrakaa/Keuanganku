@@ -33,7 +33,7 @@ export default function Budget() {
   const [atur, setAtur] = useState(false)
   const { items, loading } = useMonthTx(uid, bulan)
   const h = hitung(items, categories)
-  const exp = categories.filter((c) => c.active && c.type === 'expense')
+  const exp = categories.filter((c) => c.type === 'expense' && (c.active || (h.used.get(c.id) ?? 0) > 0))
   const sisa = h.totalBudget - h.totalUsed
   const pctTotal = h.totalBudget > 0 ? (h.totalUsed / h.totalBudget) * 100 : 0
 

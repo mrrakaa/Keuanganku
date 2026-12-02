@@ -21,7 +21,7 @@ export function hitung(items: Tx[], cats: Category[]) {
   const grup: Record<Group, { budget: number; used: number }> = {
     kebutuhan: { budget: 0, used: 0 }, keinginan: { budget: 0, used: 0 }, tabungan: { budget: 0, used: 0 },
   }
-  cats.filter((c) => c.active && c.type === 'expense').forEach((c) => {
+  cats.filter((c) => c.type === 'expense' && (c.active || used.has(c.id))).forEach((c) => {
     const g = grup[c.group ?? 'kebutuhan']
     g.budget += c.budgetNominal ?? 0
     g.used += used.get(c.id) ?? 0
