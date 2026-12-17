@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { useData } from '../lib/data'
 import { useFin } from '../lib/fin'
@@ -8,6 +9,7 @@ import { todayWIB } from '../lib/format'
 import { Judul } from './Pages'
 
 const WARNA = ['bg-tabungan', 'bg-[#6C9BFF]', 'bg-bahaya', 'bg-kebutuhan', 'bg-accent', 'bg-keinginan', 'bg-tabungan']
+const LINK_TO = ['/statistik', '/goals', '/aset', '/budget', '/aset', '/aset', '/statistik']
 
 export default function Skor() {
   const { user } = useAuth()
@@ -37,11 +39,11 @@ export default function Skor() {
         <p className="text-sm text-muted">Fokus perbaikan: <b className="text-ink">{r.terendah.nama}</b> ({Math.round(r.terendah.skor)}/100).</p>
       </section>
       {r.komponen.map((k, i) => (
-        <section key={k.nama} className="card mb-2 !p-3">
+        <Link to={LINK_TO[i] ?? '/'} key={k.nama} className="card mb-2 block !p-3 transition hover:border-muted/40">
           <div className="flex justify-between"><b>{k.nama}</b><b className="font-mono">{Math.round(k.skor)}%</b></div>
           <div role="progressbar" aria-label={k.nama} aria-valuenow={Math.round(k.skor)} aria-valuemin={0} aria-valuemax={100} className="mt-1.5 h-2 overflow-hidden rounded-full bg-line"><div className={`h-full rounded-full ${WARNA[i]}`} style={{ width: `${k.skor}%` }} /></div>
           <p className="mt-1 text-xs text-muted">{k.ket} · bobot {Math.round(k.bobot * 100)}%</p>
-        </section>
+        </Link>
       ))}
     </>
   )

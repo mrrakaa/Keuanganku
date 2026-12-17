@@ -1,28 +1,38 @@
 @import "tailwindcss";
 
-:root { --pos: #2E7D4F; }
-:root[data-mode="dark"] { --pos: #5BD58A; }
-:root,
-:root[data-theme="pink"][data-mode="light"] {
-  --bg: #FDF4F6; --sf: #FFFFFF; --hero: #2F2630; --ac: #FFB8B0;
-  --t: #1E1A1D; --m: #6B5F66; --bd: #F3DCE2; --on-ac: #1E1A1D;
+:root {
+  --pos: #34D399;
+  --neg: #FB7185;
+  --bg: #0A0A0B;
+  --sf: #131316;
+  --panel: #111113;
+  --hero: #1A1A1E;
+  --ac: #14B8A6;
+  --t: #F4F4F5;
+  --m: #A1A1AA;
+  --bd: #232327;
+  --on-ac: #0A0A0B;
 }
-:root[data-theme="pink"][data-mode="dark"] {
-  --bg: #1A1217; --sf: #241A20; --hero: #33262E; --ac: #F5A8A5;
-  --t: #F6EBEF; --m: #B2A0A9; --bd: #3A2B34; --on-ac: #1E1A1D;
-}
+
+:root[data-theme="pink"][data-mode="dark"],
+:root[data-theme="neon"][data-mode="dark"],
+:root[data-theme="pink"][data-mode="light"],
 :root[data-theme="neon"][data-mode="light"] {
-  --bg: #F3F3F3; --sf: #FFFFFF; --hero: #111111; --ac: #C8F000;
-  --t: #111111; --m: #5F5F5F; --bd: #E3E3E3; --on-ac: #111111;
-}
-:root[data-theme="neon"][data-mode="dark"] {
-  --bg: #0B0B0B; --sf: #161616; --hero: #1F1F1F; --ac: #C8F000;
-  --t: #F2F2F2; --m: #A0A0A0; --bd: #2A2A2A; --on-ac: #111111;
+  --bg: #0A0A0B;
+  --sf: #131316;
+  --panel: #111113;
+  --hero: #1A1A1E;
+  --ac: #14B8A6;
+  --t: #F4F4F5;
+  --m: #A1A1AA;
+  --bd: #232327;
+  --on-ac: #0A0A0B;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--sf);
+  --color-panel: var(--panel);
   --color-hero: var(--hero);
   --color-accent: var(--ac);
   --color-on-accent: var(--on-ac);
@@ -30,18 +40,17 @@
   --color-muted: var(--m);
   --color-line: var(--bd);
   --color-pos: var(--pos);
-  --font-sans: "Space Grotesk Variable", system-ui, sans-serif;
+  --font-sans: "Space Grotesk Variable", "Inter", system-ui, sans-serif;
   --font-mono: "Space Mono", ui-monospace, monospace;
 }
 @theme {
-  --color-kebutuhan: #B9A6F5;
-  --color-keinginan: #FDB36C;
-  --color-tabungan: #A4E636;
-  --color-bahaya: #E5484D;
+  --color-kebutuhan: #38BDF8;
+  --color-keinginan: #FB923C;
+  --color-tabungan: #14B8A6;
+  --color-bahaya: #F43F5E;
 }
 
-html { color-scheme: light; }
-html[data-mode="dark"] { color-scheme: dark; }
+html { color-scheme: dark; }
 body {
   margin: 0;
   min-height: 100dvh;
@@ -52,9 +61,12 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 button { cursor: pointer; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #0A0A0B; }
+::-webkit-scrollbar-thumb { background: #26262B; border-radius: 9999px; }
 
 @layer components {
-  .card { @apply rounded-3xl border border-line bg-surface p-4; }
+  .card { @apply rounded-2xl border border-line bg-surface p-4; }
   .kicker { @apply font-mono text-[11px] uppercase tracking-[.12em] text-muted; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -14,6 +14,12 @@ import Pengaturan from './pages/Pengaturan'
 import Transaksi from './pages/Transaksi'
 import EditTx from './pages/EditTx'
 import Impor from './pages/Impor'
+import Berulang from './pages/Berulang'
+import TagPage from './pages/Tag'
+import Recap from './pages/Recap'
+import Forecasting from './pages/Forecasting'
+import RencanaKeuangan from './pages/RencanaKeuangan'
+import Pengingat from './pages/Pengingat'
 
 export default function App() {
   return (
@@ -34,6 +40,12 @@ export default function App() {
           <Route path="tambah" element={<Tambah />} />
           <Route path="pengaturan" element={<Pengaturan />} />
           <Route path="profil" element={<Profil />} />
+          <Route path="berulang" element={<Berulang />} />
+          <Route path="tag" element={<TagPage />} />
+          <Route path="recap" element={<Recap />} />
+          <Route path="forecasting" element={<Forecasting />} />
+          <Route path="rencana" element={<RencanaKeuangan />} />
+          <Route path="pengingat" element={<Pengingat />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

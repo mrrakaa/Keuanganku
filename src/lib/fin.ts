@@ -27,6 +27,7 @@ export function useFin(uid: string) {
 }
 
 export const tambahDoc = (uid: string, k: Koleksi, data: Record<string, unknown>) => addDoc(collection(db, 'users', uid, k), data)
+export const ubahDoc = (uid: string, k: Koleksi, id: string, data: Record<string, unknown>) => updateDoc(doc(db, 'users', uid, k, id), data)
 export const ubahNilai = (uid: string, k: Koleksi, id: string, value: number) => updateDoc(doc(db, 'users', uid, k, id), { value })
 export const hapusDoc = (uid: string, k: Koleksi, id: string) => deleteDoc(doc(db, 'users', uid, k, id))
 export const simpanSnapshot = (uid: string, bulan: string, d: { totalAsset: number; totalLiability: number; netWorth: number }) =>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { useData } from '../lib/data'
-import { hapusDoc, simpanSnapshot, tambahDoc, ubahNilai, useFin } from '../lib/fin'
+import { hapusDoc, simpanSnapshot, tambahDoc, ubahDoc, useFin } from '../lib/fin'
 import { hitungNW, rataBulanan } from '../lib/skor'
 import { formatRp, todayWIB } from '../lib/format'
 import { ASET_KATEGORI, LIAB_KATEGORI, type Aset } from '../lib/types'
@@ -14,18 +14,36 @@ function Daftar(p: { judul: string; uid: string; koleksi: 'assets' | 'liabilitie
   const [k, setK] = useState(p.kategori[0])
   const [nama, setNama] = useState('')
   const [nilai, setNilai] = useState('')
+  const [editing, setEditing] = useState<Aset | null>(null)
+  const [eKat, setEKat] = useState('')
+  const [eNama, setENama] = useState('')
+  const [eNilai, setENilai] = useState('')
+  const [eNote, setENote] = useState('')
+
+  const bukaEdit = (a: Aset) => {
+    setEditing(a)
+    setEKat(a.kategori)
+    setENama(a.name)
+    setENilai(String(a.value))
+    setENote(a.note ?? '')
+  }
+
   return (
-    <section className="card mb-3 space-y-2">
-      <div className="flex justify-between"><p className="kicker">{p.judul}</p><p className="kicker">{formatRp(p.items.reduce((s, a) => s + a.value, 0))}</p></div>
+    <section className="card mb-3 space-y-2.5">
+      <div className="flex justify-between"><p className="kicker">{p.judul}</p><p className="kicker font-mono">{formatRp(p.items.reduce((s, a) => s + a.value, 0))}</p></div>
       {p.items.length === 0 && <p className="text-sm text-muted">Belum ada.</p>}
-      {p.items.map((a) => (
-        <div key={`${a.id}:${a.value}`} className="flex items-center gap-2">
-          <span className="min-w-0 flex-1"><b className="block truncate">{a.name}</b><small className="text-muted">{a.kategori}</small></span>
-          <input inputMode="numeric" aria-label={`Nilai ${a.name}`} defaultValue={a.value} className="h-10 w-32 rounded-xl border border-line bg-bg px-3 text-right font-mono font-bold outline-none"
-            onBlur={(e) => { const v = Number(e.target.value.replace(/\D/g, '') || '0'); if (v !== a.value) void ubahNilai(p.uid, p.koleksi, a.id, v) }} />
-          <button aria-label={`Hapus ${a.name}`} className="px-2 text-bahaya" onClick={() => { if (window.confirm(`Hapus ${a.name}?`)) void hapusDoc(p.uid, p.koleksi, a.id) }}>✕</button>
-        </div>
-      ))}
+      <div className="divide-y divide-line">
+        {p.items.map((a) => (
+          <div key={a.id} className="flex items-center justify-between gap-2 py-2.5">
+            <span className="min-w-0 flex-1">
+              <b className="block truncate">{a.name}</b>
+              <small className="block truncate text-muted">{a.kategori}{a.note ? ` · ${a.note}` : ''}</small>
+            </span>
+            <b className="shrink-0 font-mono text-sm">{formatRp(a.value)}</b>
+            <button onClick={() => bukaEdit(a)} className="shrink-0 rounded-xl border border-line bg-bg px-3 py-1.5 text-xs font-bold">Edit</button>
+          </div>
+        ))}
+      </div>
       <select className={inp} aria-label="Kategori" value={k} onChange={(e) => setK(e.target.value)}>{p.kategori.map((x) => <option key={x}>{x}</option>)}</select>
       <div className="flex gap-2">
         <input className={inp} placeholder="Nama" aria-label="Nama" value={nama} onChange={(e) => setNama(e.target.value)} />
@@ -33,6 +51,26 @@ function Daftar(p: { judul: string; uid: string; koleksi: 'assets' | 'liabilitie
       </div>
       <button disabled={!nama.trim()} className="h-11 w-full rounded-xl bg-accent font-bold text-on-accent disabled:opacity-40"
         onClick={() => { void tambahDoc(p.uid, p.koleksi, { kategori: k, name: nama.trim(), value: Number(nilai || '0'), note: '' }); setNama(''); setNilai('') }}>Tambah</button>
+
+      {editing && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={() => setEditing(null)}>
+          <div className="w-full max-w-md space-y-3 rounded-t-3xl bg-surface p-5 sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <b className="text-lg">Edit {p.koleksi === 'assets' ? 'Aset' : 'Utang'}</b>
+              <button onClick={() => setEditing(null)} className="rounded-full border border-line px-3 py-1 text-xs font-bold">Tutup</button>
+            </div>
+            <select className={inp} value={eKat} onChange={(e) => setEKat(e.target.value)}>{p.kategori.map((x) => <option key={x}>{x}</option>)}</select>
+            <input className={inp} placeholder="Nama" value={eNama} onChange={(e) => setENama(e.target.value)} />
+            <input className={inp} inputMode="numeric" placeholder="Nilai" value={eNilai} onChange={(e) => setENilai(e.target.value.replace(/\D/g, ''))} />
+            <input className={inp} placeholder="Catatan (opsional)" value={eNote} onChange={(e) => setENote(e.target.value)} />
+            <div className="flex gap-2 pt-1">
+              <button className="rounded-xl bg-bahaya/15 px-4 py-2.5 text-xs font-bold text-bahaya" onClick={() => { void hapusDoc(p.uid, p.koleksi, editing.id); setEditing(null) }}>Hapus</button>
+              <button disabled={!eNama.trim()} className="flex-1 rounded-xl bg-accent py-2.5 text-sm font-bold text-on-accent disabled:opacity-40"
+                onClick={() => { void ubahDoc(p.uid, p.koleksi, editing.id, { kategori: eKat, name: eNama.trim(), value: Number(eNilai || '0'), note: eNote.trim() }); setEditing(null) }}>Simpan</button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
